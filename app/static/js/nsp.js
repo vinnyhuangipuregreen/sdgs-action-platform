@@ -171,9 +171,10 @@ window.NSP = (() => {
     player=null; p.yt?.destroy(); p.video?.pause();
     return saved;
   }
-  function youtubeControls(p,host) {
+  function youtubeControls(p,host,directPlayback=false) {
     host.classList.add('nsp-custom-youtube');
-    const center=document.createElement('button');center.type='button';center.className='nsp-video-toggle';center.setAttribute('aria-label','播放影片');center.innerHTML='<span>▶</span>';center.disabled=true;host.appendChild(center);
+    if(directPlayback)host.classList.add('nsp-touch-youtube');
+    const center=document.createElement('button');center.type='button';center.className='nsp-video-toggle';center.setAttribute('aria-label','播放影片');center.innerHTML='<span>▶</span>';center.disabled=true;if(!directPlayback)host.appendChild(center);
     const controls=document.createElement('div');controls.className='nsp-media-controls';
     controls.innerHTML=`<button type="button" data-media="play" aria-label="播放" disabled>▶</button><input data-media="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放進度" disabled><time data-media="time">0:00 / 0:00</time><button type="button" data-media="mute" aria-label="靜音" disabled>🔊</button><input data-media="volume" type="range" min="0" max="100" value="100" aria-label="音量" disabled><button type="button" data-media="settings" aria-label="播放設定" aria-expanded="false" disabled>⚙</button><button type="button" data-media="fullscreen" aria-label="全螢幕">⛶</button><div class="nsp-speed-menu" data-media="menu" hidden><button type="button" data-media="speed">Speed <span data-media="speed-label">Normal ›</span></button><div data-media="rates" hidden><button type="button" data-media="back">‹ Speed</button><div data-media="rate-list" role="menu" aria-label="播放倍速"></div></div></div>`;
     host.appendChild(controls);
@@ -215,15 +216,15 @@ window.NSP = (() => {
   function youtubeFrame(id,title,start=0,autoplay=false) {
     const frame=document.createElement('iframe');
     // Mobile WebViews may require a gesture inside the iframe to start playback.
-    const nativeControls=globalThis.matchMedia?.('(any-pointer: coarse)').matches===true;
-    frame.id='nspYouTube'; frame.title=title; frame.tabIndex=nativeControls?0:-1;
-    frame.setAttribute('data-native-controls',String(nativeControls));
+    const directPlayback=globalThis.matchMedia?.('(any-pointer: coarse)').matches===true;
+    frame.id='nspYouTube'; frame.title=title; frame.tabIndex=directPlayback?0:-1;
+    frame.setAttribute('data-direct-playback',String(directPlayback));
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
     frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen=true; frame.frameBorder='0';
     frame.referrerPolicy='strict-origin-when-cross-origin';
     const url=new URL(`https://www.youtube.com/embed/${id}`);
-    for(const [key,value] of Object.entries({enablejsapi:1,origin:location.origin,start,rel:0,playsinline:1,controls:nativeControls?1:0,disablekb:nativeControls?0:1,fs:nativeControls?1:0}))url.searchParams.set(key,value);
+    for(const [key,value] of Object.entries({enablejsapi:1,origin:location.origin,start,rel:0,playsinline:1,controls:0,disablekb:directPlayback?0:1,fs:directPlayback?1:0}))url.searchParams.set(key,value);
     if(autoplay)url.searchParams.set('autoplay','1');
     frame.src=url.href;
     return frame;
@@ -245,7 +246,7 @@ window.NSP = (() => {
     if(videoId){
       const frame=youtubeFrame(videoId,l.title,Math.floor(resume),autoplay);
       playerElement('nspVideo').appendChild(frame);
-      p.updateControls=frame.dataset?.nativeControls==='true'?()=>{}:youtubeControls(p,playerElement('nspVideo'));
+      p.updateControls=youtubeControls(p,playerElement('nspVideo'),frame.dataset?.directPlayback==='true');
       try{const YT=await youtube();if(player!==p)return;p.yt=new YT.Player(frame,{events:{onReady:()=>{if(player!==p)return;if(resume>0 && p.yt.getDuration()>0)p.yt.seekTo(resume*p.yt.getDuration()/l.duration,true);p.position=()=>p.yt.getCurrentTime();p.playing=()=>p.yt.getPlayerState()===1;p.rate=()=>p.yt.getPlaybackRate();p.mediaDuration=()=>p.yt.getDuration();p.ready=true;p.updateControls();if(autoplay)p.yt.playVideo();},onPlaybackRateChange:()=>p.updateControls(),onStateChange:event=>{p.updateControls();if(event.data===0)finish(p);else if(event.data===2 && !p.ending)flush(p);},onAutoplayBlocked:()=>{if(player===p)playerElement('nspSaveStatus').textContent='已切換下一支影片，請點選播放以繼續。';},onError:()=>{if(player===p)playerElement('nspSaveStatus').textContent='影片無法播放，請確認連結及嵌入權限';}}});}catch(error){if(player===p)playerElement('nspSaveStatus').textContent=error.message;}
     }else{
       const v=document.createElement('video');v.controls=true;v.preload='metadata';v.src=l.url;v.poster=coverImage(c.cover_url);v.playsInline=true;playerElement('nspVideo').appendChild(v);p.video=v;p.position=()=>v.currentTime;p.playing=()=>!v.paused&&!v.ended;p.rate=()=>v.playbackRate;p.mediaDuration=()=>v.duration;

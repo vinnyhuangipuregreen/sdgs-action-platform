@@ -80,6 +80,8 @@
 
 .nsp-custom-youtube { overflow:hidden; }
 .nsp-custom-youtube iframe { pointer-events:none; }
+/* Keep the native central play target accessible on touch devices. */
+.nsp-touch-youtube iframe { pointer-events:auto; }
 .nsp-video-toggle { position:absolute; inset:0; width:100%; height:100%; display:grid; place-items:center; z-index:1; border:0; background:transparent; cursor:pointer; }
 .nsp-video-toggle span { display:grid; place-items:center; width:64px; height:64px; padding-left:4px; border-radius:50%; color:white; background:#0f172aa6; font-size:28px; }
 .nsp-video-toggle.is-playing span { opacity:0; }

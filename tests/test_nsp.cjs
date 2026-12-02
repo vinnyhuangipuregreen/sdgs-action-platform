@@ -544,17 +544,17 @@ test('YouTube does not seek an unstarted player for a fresh or restarted lesson'
 });
 
 
-test('touch YouTube frames accept a direct gesture with native controls and keyboard/fullscreen access',()=>{
+test('touch YouTube frames retain direct gestures with custom-bar parameters and keyboard/fullscreen access',()=>{
   const helper=source.slice(source.indexOf('  function youtubeFrame('),source.indexOf('  async function play('));
   for(const touch of [true,false]){
     const frame={attributes:{},setAttribute(k,v){this.attributes[k]=v;}};
     const context=vm.createContext({URL,location:{origin:'https://example.invalid'},matchMedia:q=>{assert.equal(q,'(any-pointer: coarse)');return {matches:touch};},document:{createElement:()=>frame}});
     runInContext(helper,context);context.youtubeFrame('M7lc1UVf-VE','影片',3,true);
     const params=new URL(frame.src).searchParams;
-    assert.equal(params.get('controls'),touch?'1':'0');assert.equal(params.get('disablekb'),touch?'0':'1');
+    assert.equal(params.get('controls'),'0');assert.equal(params.get('disablekb'),touch?'0':'1');
     assert.equal(params.get('fs'),touch?'1':'0');assert.equal(params.get('enablejsapi'),'1');
     assert.equal(params.get('autoplay'),'1');assert.equal(frame.tabIndex,touch?0:-1);
-    assert.equal(frame.attributes['data-native-controls'],String(touch));
+    assert.equal(frame.attributes['data-direct-playback'],String(touch));
   }
 });
 
@@ -564,7 +564,7 @@ test('touch playback has no overlay and retains ready, pause, ended and blocked-
   for(const preview of [false,true]){
     let events,finished=0,flushed=0;const p={preview,l:{title:'影片'}};const status={};
     const context=vm.createContext({p,l:p.l,player:p,videoId:'M7lc1UVf-VE',resume:0,autoplay:false,
-      youtubeFrame:()=>({dataset:{nativeControls:'true'}}),youtubeControls:()=>assert.fail('native player must not be covered'),
+      youtubeFrame:()=>({dataset:{directPlayback:'true'}}),youtubeControls:(target,host,direct)=>{assert.equal(direct,true);return ()=>{};},
       playerElement:id=>id==='nspSaveStatus'?status:{appendChild(){}},
       youtube:async()=>({Player:function(frame,options){events=options.events;return {getCurrentTime:()=>2,getPlayerState:()=>1,getPlaybackRate:()=>1,getDuration:()=>7};}}),
       finish:target=>{assert.equal(target,p);finished++;},flush:target=>{assert.equal(target,p);flushed++;}});
@@ -573,4 +573,19 @@ test('touch playback has no overlay and retains ready, pause, ended and blocked-
     events.onStateChange({data:2});assert.equal(flushed,1);events.onStateChange({data:0});assert.equal(finished,1);
     events.onPlaybackRateChange();events.onAutoplayBlocked();assert.match(status.textContent,/請點選播放/);
   }
+});
+
+
+test('touch control panel retains the black custom bar without a central gesture-blocking overlay',()=>{
+  const elements={},children=[],classes=[];
+  function element(){return {hidden:false,value:0,attributes:{},events:{},classList:{add:c=>classes.push(c),toggle(){}},setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,f){this.events[k]=f;},appendChild:c=>children.push(c),querySelector(selector){const key=selector.match(/data-media="([^"]+)"/)[1];return elements[key]??=element();},querySelectorAll(){return [];}};}
+  const host=element(),p={};
+  const context=vm.createContext({p,player:p,document:{createElement:element},setInterval:()=>1});
+  runInContext(source.slice(source.indexOf('  function youtubeControls('),source.indexOf('  function youtubeFrame(')),context);
+  context.youtubeControls(p,host,true);
+  assert.ok(classes.includes('nsp-touch-youtube'));assert.equal(children.length,1);
+  assert.equal(children[0].className,'nsp-media-controls');
+  for(const name of ['play','seek','time','mute','volume','settings','fullscreen'])assert.match(children[0].innerHTML,new RegExp('data-media="'+name+'"'));
+  const css=fs.readFileSync(require('node:path').join(__dirname,'../app/static/css/nsp.css'),'utf8');
+  assert.match(css,/\.nsp-touch-youtube iframe\s*\{[^}]*pointer-events:auto/);
 });
