@@ -26,7 +26,7 @@ window.LearningSheetAdmin=(()=>{
  }
  function detail(studentId){
   const course=selected;
-  return render('學員學習單',button('← 返回填寫紀錄','responses'),()=>request(`/courses/${course.id}/responses/${studentId}`),r=>`<section class="sheet-record"><h3>${esc(course.title)}</h3><dl><div><dt>學員姓名</dt><dd>${esc(r.name)}</dd></div><div><dt>所屬分會／分團／童軍團</dt><dd>${esc(r.unit_name||'未提供')}</dd></div><div><dt>填寫日期時間</dt><dd>${esc(r.updated_at)}</dd></div><div><dt>首次送出時間</dt><dd>${esc(r.submitted_at)}</dd></div><div><dt>學習單代碼</dt><dd>${esc(r.worksheet_code)}</dd></div></dl>${button('匯出 Word','word',`data-student="${studentId}"`)}${r.sections.map(s=>`<section class="sheet-answer-group"><h3>${esc(s.title)}</h3><p>${esc(s.prompt)}</p>${s.questions.map(q=>`<h4>${esc(q.label)}</h4><p class="sheet-answer">${esc(q.answer)}</p>`).join('')}</section>`).join('')}</section>`);
+  return render('學員學習單',button('← 返回填寫紀錄','responses'),()=>request(`/courses/${course.id}/responses/${studentId}`),r=>`<section class="sheet-record"><h3>${esc(course.title)}</h3><dl><div><dt>學員姓名</dt><dd>${esc(r.name)}</dd></div><div><dt>所屬分會／分團／童軍團</dt><dd>${esc(r.unit_name||'未提供')}</dd></div><div><dt>填寫日期時間</dt><dd>${esc(r.updated_at)}</dd></div><div><dt>首次送出時間</dt><dd>${esc(r.submitted_at)}</dd></div><div><dt>學習單代碼</dt><dd>${esc(r.worksheet_code)}</dd></div></dl>${button('匯出 Word','word',`data-student="${studentId}" data-name="${esc(r.name)}" data-unit="${esc(r.unit_name)}"`)}${r.sections.map(s=>`<section class="sheet-answer-group"><h3>${esc(s.title)}</h3><p>${esc(s.prompt)}</p>${s.questions.map(q=>`<h4>${esc(q.label)}</h4><p class="sheet-answer">${esc(q.answer)}</p>`).join('')}</section>`).join('')}</section>`);
  }
  document.addEventListener('click',async event=>{
   const target=event.target.closest('[data-sheet]');if(!target||!root().contains(target))return;
@@ -41,7 +41,9 @@ window.LearningSheetAdmin=(()=>{
     try{
      const blob=await request(`/courses/${course.id}/responses/${Number(target.dataset.student)}/word`,true);
      if(!active(g,token))return;
-     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`學習單_第${course.id}堂_${target.dataset.student}.docx`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+     const stamp=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).replace(/\D/g,'');
+     const filename=`學習單_第${course.id}堂_${target.dataset.name}_${target.dataset.unit}_${stamp}.docx`.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_');
+     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(error){if(active(g,token))showToast(error.message,'error');}
     finally{downloading=false;target.disabled=false;}
    }
