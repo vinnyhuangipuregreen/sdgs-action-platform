@@ -27,6 +27,7 @@
     }
   </script>
   <link rel="stylesheet" href="/static/css/responsive.css?v=20261027_rwd">
+  <link rel="stylesheet" href="/static/css/learning-sheet-admin.css?v=20261208">
 </head>
 <body class="sdgs-shell bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -553,11 +554,13 @@
           <button type="button" data-admin-subtab="nsp_categories" onclick="switchAdminSubTab('nsp_categories')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">🗂️ 課程分類管理</button>
           <button type="button" data-admin-subtab="nsp_material_categories" onclick="switchAdminSubTab('nsp_material_categories')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">📄 課程教材分類管理</button>
           <button type="button" data-admin-subtab="nsp_instructors" onclick="switchAdminSubTab('nsp_instructors')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">👤 課程講師管理</button>
+          <button type="button" data-admin-subtab="learning_sheets" onclick="switchAdminSubTab('learning_sheets')" class="admin-subtab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 flex items-center gap-2">📝 學習單管理</button>
         </div>
       </div>
 
       <!-- =================================================================== -->
       <!-- 分類管理 -->
+      <div id="adminSubPane_learning_sheets" class="admin-subpane hidden"></div>
       <div id="adminSubPane_nsp_courses" class="admin-subpane hidden"></div>
       <div id="adminSubPane_nsp_categories" class="admin-subpane hidden"></div>
       <div id="adminSubPane_nsp_material_categories" class="admin-subpane hidden"></div>
@@ -1350,7 +1353,8 @@
 
   <script src="/static/js/activity-details.js?v=20261020_required_dates"></script>
   <script src="/static/js/academic-years.js?v=20261020_required_markers"></script>
-  <script src="/static/js/app.js?v=20261207_worksheet_sso"></script>
+  <script src="/static/js/app.js?v=20261208_sheet_admin"></script>
+  <script src="/static/js/learning-sheet-admin.js?v=20261208"></script>
   <script src="/static/js/nsp.js?v=20261202_touch_panel"></script>
   <script src="/static/js/category-admin.js?v=20261020_required_markers"></script>
 </body>

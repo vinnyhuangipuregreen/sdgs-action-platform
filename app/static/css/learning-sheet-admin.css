@@ -1,0 +1,12 @@
+#adminSubPane_learning_sheets{padding:24px;background:white;border:1px solid #dbe5df;border-radius:18px;color:#193d32;min-width:0}
+.sheet-admin-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.sheet-admin-heading h2{font-size:22px;font-weight:700}
+.sheet-table-wrap{width:100%;overflow-x:auto}.sheet-table-wrap table{width:100%;border-collapse:collapse;text-align:left}
+.sheet-table-wrap th{background:#eef5f1;padding:14px;font-size:14px;white-space:nowrap}
+.sheet-table-wrap td{padding:14px;border-bottom:1px solid #dbe5df;font-size:14px;overflow-wrap:anywhere;min-width:90px}
+.sheet-table-wrap td:nth-child(2){min-width:190px}.sheet-table-wrap button{min-height:44px;white-space:nowrap}
+.sheet-record h3{font-size:20px;font-weight:700;overflow-wrap:anywhere}.sheet-record dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.sheet-record dt{font-size:13px;color:#607265}.sheet-record dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.sheet-answer-group{padding-top:24px;margin-top:24px;border-top:1px solid #dbe5df}.sheet-answer-group h4{font-weight:700;margin:20px 0 8px}
+.sheet-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f2;padding:16px;border-radius:10px}
+@media(max-width:640px){#adminSubPane_learning_sheets{padding:16px}.sheet-record dl{grid-template-columns:1fr}.sheet-admin-heading h2{font-size:20px}}

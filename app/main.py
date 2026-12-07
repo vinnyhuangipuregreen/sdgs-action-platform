@@ -30,6 +30,7 @@ from app.matching_bridge import proxy_matching_request
 from app.accounts import get_accounts_db, enrich_worksheets
 from app.sso import install_sso
 from app.attendance_bridge import install_attendance_admin
+from app.learning_sheet_admin import install_learning_sheet_admin
 from app.academic_years import install_years, get_year, enrolled, enroll, student_ids, enrollment_filter, annual_profile, annual_profiles, enrollment_profiles
 from app.year_scope import current_year_id
 from app.student_roster import read_roster, export_roster
@@ -180,6 +181,7 @@ def require_admin(current_user: dict = Depends(require_user)) -> dict:
 
 
 install_attendance_admin(app, require_admin, get_current_user)
+install_learning_sheet_admin(app, require_admin)
 install_years(app, require_admin, require_user)
 from app.nsp import install_nsp
 install_nsp(app, require_user, require_admin)

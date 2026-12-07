@@ -1902,6 +1902,7 @@ window.switchAdminSubTab = function(subTab) {
     state.matchingAdminSession = state.token;
   }
   if (subTab === "attendance" && state.attendanceAdminSession !== state.token) loadAttendanceAdmin();
+  if (subTab === "learning_sheets") LearningSheetAdmin.load();
 
   document.querySelectorAll(".admin-subtab-btn").forEach(btn => {
     const btnTab = btn.getAttribute("data-admin-subtab");
