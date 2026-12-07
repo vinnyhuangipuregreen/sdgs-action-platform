@@ -2974,8 +2974,9 @@ function resumeCourseSignIn() {
   const url = new URL(destination, location.origin);
   if (url.origin !== location.origin || url.pathname !== "/sso/authorize") return false;
   const query = url.searchParams;
-  const callback = "https://sdgs-attendance-record.vercel.app/auth/sso/callback";
-  if (query.get("client_id") !== "attendance" || query.get("redirect_uri") !== callback ||
+  const clientId = query.get("client_id");
+  const callback = {attendance:"https://sdgs-attendance-record.vercel.app/auth/sso/callback", "worksheet-20261208":"https://sdgs-worksheet-20261208.vercel.app/auth/sso/callback"}[clientId];
+  if (!callback || query.get("redirect_uri") !== callback ||
       !/^[A-Za-z0-9_-]{43}$/.test(query.get("code_challenge") || "") ||
       !/^[A-Za-z0-9_-]{32,128}$/.test(query.get("state") || "")) {
     showToast("登入連結無效，請從課程登錄重新開始。", "error");
@@ -2998,7 +2999,7 @@ function resumeCourseSignIn() {
       }
       const response = await fetch(`${API_BASE}/auth/sso/ticket`, {
         method: "POST", headers: {"Content-Type": "application/json", Authorization: `Bearer ${state.token}`},
-        body: JSON.stringify({client_id: "attendance", redirect_uri: callback, code_challenge: query.get("code_challenge"), account_type: query.get("login_type") === "staff" ? "staff" : "student"})
+        body: JSON.stringify({client_id: clientId, redirect_uri: callback, code_challenge: query.get("code_challenge"), account_type: query.get("login_type") === "staff" ? "staff" : "student"})
       });
       if (response.status === 401) { handleLogout(); signIn(); return; }
       if (response.status === 403) { signIn(); return; }

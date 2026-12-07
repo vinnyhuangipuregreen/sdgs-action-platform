@@ -55,6 +55,17 @@ class IdentitySsoTests(unittest.TestCase):
         self.assertEqual(response.status_code,200,response.text)
         return response.json()["code"]
 
+    def test_worksheet_sso_allows_only_registered_callback_and_single_use_pkce(self):
+        request={**self.request,'client_id':'worksheet-20261208','redirect_uri':'https://sdgs-worksheet-20261208.vercel.app/auth/sso/callback'}
+        for callback in ['https://evil.example/callback',CALLBACK]:
+            self.assertEqual(self.client.post('/api/auth/sso/ticket',headers=self.headers,json={**request,'redirect_uri':callback}).status_code,400)
+        result=self.client.post('/api/auth/sso/ticket',headers=self.headers,json=request)
+        self.assertEqual(result.status_code,200,result.text)
+        payload={k:v for k,v in request.items() if k!='code_challenge'}
+        payload.update(code=result.json()['code'],code_verifier=self.verifier)
+        self.assertEqual(self.client.post('/api/auth/sso/exchange',json=payload).status_code,200)
+        self.assertEqual(self.client.post('/api/auth/sso/exchange',json=payload).status_code,401)
+
     def test_authorization_keeps_login_forms_but_hides_home_before_first_paint(self):
         response = self.client.get("/sso/authorize")
         self.assertEqual(response.status_code, 200)

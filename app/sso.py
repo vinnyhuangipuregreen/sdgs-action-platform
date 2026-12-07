@@ -14,6 +14,7 @@ from app.accounts import get_accounts_db
 from app.auth import create_access_token, get_account_type
 
 CALLBACK = "https://sdgs-attendance-record.vercel.app/auth/sso/callback"
+CLIENTS = {"attendance": CALLBACK, "worksheet-20261208": "https://sdgs-worksheet-20261208.vercel.app/auth/sso/callback"}
 _SCHEMA_READY = set()
 _SCHEMA_LOCK = Lock()
 
@@ -39,7 +40,7 @@ class ExchangeRequest(BaseModel):
 
 
 def validate_client(request):
-    if request.client_id != "attendance" or request.redirect_uri != CALLBACK:
+    if request.client_id not in CLIENTS or request.redirect_uri != CLIENTS[request.client_id]:
         raise HTTPException(400, "不支援的登入目的地")
 
 

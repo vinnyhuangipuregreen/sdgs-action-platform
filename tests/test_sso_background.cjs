@@ -17,8 +17,8 @@ test('SSO initialization never switches to the homepage or loads unrelated data'
   await initialize();
 });
 
-function setup({ token = 'existing-token', staff = false, status = 200, redirect = callback } = {}) {
-  const query = new URLSearchParams({ client_id: 'attendance', redirect_uri: redirect, state: 's'.repeat(43), code_challenge: 'c'.repeat(43), login_type: staff ? 'staff' : 'student' });
+function setup({ token = 'existing-token', staff = false, status = 200, redirect = callback, clientId = 'attendance' } = {}) {
+  const query = new URLSearchParams({ client_id: clientId, redirect_uri: redirect, state: 's'.repeat(43), code_challenge: 'c'.repeat(43), login_type: staff ? 'staff' : 'student' });
   const url = new URL('https://sdgs-action-platform.vercel.app/sso/authorize?' + query);
   const events = [];
   const state = { token, user: null };
@@ -62,4 +62,16 @@ test('untrusted destinations never receive an authorization request', () => {
   const { context, events } = setup({ redirect: 'https://example.invalid/' });
   context.resumeCourseSignIn();
   assert.deepEqual(events.map(event => event[0]), ['error']);
+});
+
+test('worksheet handoff selects its registered callback without leaking a session token', async()=>{
+ const redirect='https://sdgs-worksheet-20261208.vercel.app/auth/sso/callback';
+ const {context,events}=setup({clientId:'worksheet-20261208',redirect});
+ context.resumeCourseSignIn();await new Promise(setImmediate);
+ assert.deepEqual(events.map(e=>e[0]),['request','redirect']);
+ const body=JSON.parse(events[0][2].body);assert.equal(body.client_id,'worksheet-20261208');assert.equal(body.redirect_uri,redirect);
+ assert.equal(new URL(events[1][1]).origin,'https://sdgs-worksheet-20261208.vercel.app');
+ assert.equal(events[1][1].includes('existing-token'),false);
+ const bad=setup({clientId:'worksheet-20261208',redirect:callback});bad.context.resumeCourseSignIn();
+ assert.deepEqual(bad.events.map(e=>e[0]),['error']);
 });
